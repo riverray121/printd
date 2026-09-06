@@ -151,6 +151,10 @@ class Watcher:
                     self.power_off_pending = True
                 self._reset()
             elif self.power_off_pending:
+                if self.p.storage.start_in_progress():
+                    self.power_off_pending = False
+                    print("power off skipped: a new print is being staged", flush=True)
+                    return
                 nozzle = st.nozzle_actual
                 if nozzle is not None and nozzle < self.p.power.cooldown_nozzle_c:
                     self.power_off_pending = False

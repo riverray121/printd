@@ -96,6 +96,17 @@ class Pipeline:
         if self.approval:
             self.approval.verify_start(self.storage.file_hash(path), approval_token, skip_approval)
 
+        # The watcher powers the printer off once the previous print's nozzle
+        # has cooled. A start issued during that cooldown would otherwise be
+        # cut off mid-preheat, so the marker tells the watcher to stand down
+        # for the whole staging sequence.
+        self.storage.start_marker.touch()
+        try:
+            return self._stage_and_start(path)
+        finally:
+            self.storage.start_marker.unlink(missing_ok=True)
+
+    def _stage_and_start(self, path: Path) -> str:
         if self.power and self.power.on_before_start:
             self.power.on()
             # The printer needs a moment on mains before its USB serial

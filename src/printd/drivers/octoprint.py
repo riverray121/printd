@@ -95,6 +95,8 @@ class OctoPrintDriver(Driver):
         deadline = time.monotonic() + timeout_s
         while time.monotonic() < deadline:
             st = self.status()
+            if st.state in ("Offline", "Closed", "Error"):
+                raise ConnectionError(f"printer went {st.state} during preheat")
             if (
                 st.nozzle_actual is not None
                 and st.bed_actual is not None
