@@ -32,8 +32,8 @@ def main():
     for name in ("status", "pause", "resume", "cancel"):
         sub.add_parser(name)
 
-    s = sub.add_parser("snapshot", help="save a camera snapshot")
-    s.add_argument("out", nargs="?", default="snapshot.jpg")
+    s = sub.add_parser("snapshot", help="save a camera snapshot (default /tmp/printctl_snapshot.jpg, never the current folder)")
+    s.add_argument("out", nargs="?", default="/tmp/printctl_snapshot.jpg")
 
     s = sub.add_parser("light", help="printer work light")
     s.add_argument("state", choices=["on", "off", "status"])
